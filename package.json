@@ -1,0 +1,15 @@
+{
+  "name": "pengge-wanshiwu",
+  "version": "0.1.0",
+  "private": true,
+  "description": "鹏哥万事屋 — 日式风格个人主页 + 留言板 + 后台审核（monorepo scaffold）",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "frontend": "echo 'see frontend/README.md'",
+    "backend": "echo 'see backend/README.md'"
+  },
+  "license": "UNLICENSED"
+}
