@@ -1,32 +1,57 @@
 // 鹏哥万事屋 — 前端入口
-// 负责：留言板表单提交 + 列表渲染。
-// 后端契约（前端先按约定调用，未上线时降级到本地 mock）：
-//   GET  /api/messages          -> { items: Message[] }   只返回 approved
-//   POST /api/messages          body: { nick, content }   返回 201 即视为提交成功
+// 负责：需求留言表单提交 + 已审核需求 / 屋主回复的列表渲染。
 //
-// Message: { id: string|number, nick: string, content: string, created_at?: string }
+// 后端契约（与 backend/server.js 一致）：
+//   GET  /api/messages                -> Message[]    只返回 approved
+//   POST /api/messages   body: { nickname, content }  201 创建 pending
+//
+// Message: {
+//   id: number, nickname: string, content: string,
+//   created_at: string,
+//   admin_reply?: string | null     // 屋主回复（可能尚未返回 —— 后端 GET 当前未带）
+// }
+//
+// API 地址来源（优先级从高到低）：
+//   1. import.meta.env.VITE_API_BASE  —— 构建时 .env 注入
+//   2. window.__API_BASE__            —— 运行时 index.html 注入
+//   3. '/api'                         —— 同源相对路径（默认）
 
-const API_BASE = '/api';
+const API_BASE = (() => {
+  try {
+    if (import.meta && import.meta.env && import.meta.env.VITE_API_BASE) {
+      return String(import.meta.env.VITE_API_BASE).replace(/\/+$/, '');
+    }
+  } catch (_) {
+    /* no-op */
+  }
+  if (typeof window !== 'undefined' && window.__API_BASE__) {
+    return String(window.__API_BASE__).replace(/\/+$/, '');
+  }
+  return '/api';
+})();
 
 // ---------- 本地 mock（接口不通时降级用） ----------
 const MOCK_MESSAGES = [
   {
     id: 'm-001',
-    nick: '小野',
+    nickname: '小野',
     content: '路过留个名，祝万事屋生意兴隆。',
     created_at: '2026-05-12T09:20:00+08:00',
+    admin_reply: '多谢光顾，茶水自取。',
   },
   {
     id: 'm-002',
-    nick: '阿青',
-    content: '看起来很安静，喜欢这种留白。',
+    nickname: '阿青',
+    content: '想委托一件小事：帮忙把旧博客搬到新域名。',
     created_at: '2026-05-21T22:10:00+08:00',
+    admin_reply: '收到，周末挑个晴天动手，搞定再回信。',
   },
   {
     id: 'm-003',
-    nick: '匿名',
+    nickname: '匿名',
     content: '希望能多更新一些经历，慢慢看。',
     created_at: '2026-06-02T15:48:00+08:00',
+    admin_reply: null,
   },
 ];
 
@@ -62,20 +87,29 @@ function renderMessages(items) {
   const list = $('#msg-list');
   if (!list) return;
   if (!items || items.length === 0) {
-    list.innerHTML = '<li class="msg-list__empty">还没有留言，做第一个落款的人。</li>';
+    list.innerHTML = '<li class="msg-list__empty">还没有委托，做第一个落款的人。</li>';
     return;
   }
   list.innerHTML = items
-    .map(
-      (m) => `
+    .map((m) => {
+      const reply = m.admin_reply && String(m.admin_reply).trim();
+      const replyHtml = reply
+        ? `
+        <div class="msg-card__reply" aria-label="屋主回复">
+          <span class="msg-card__reply-tag">屋主回复</span>
+          <p class="msg-card__reply-body">${escapeHtml(reply)}</p>
+        </div>`
+        : '';
+      return `
       <li class="msg-card">
         <div class="msg-card__head">
-          <span class="msg-card__nick">${escapeHtml(m.nick || '匿名')}</span>
+          <span class="msg-card__nick">${escapeHtml(m.nickname || m.nick || '匿名')}</span>
           <span class="msg-card__date">${escapeHtml(formatDate(m.created_at))}</span>
         </div>
         <p class="msg-card__body">${escapeHtml(m.content || '')}</p>
-      </li>`,
-    )
+        ${replyHtml}
+      </li>`;
+    })
     .join('');
 }
 
@@ -114,21 +148,34 @@ async function submitMessage(payload) {
       },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      // 尝试解析后端的结构化错误，便于提示用户
+      let msg = `HTTP ${res.status}`;
+      try {
+        const j = await res.json();
+        if (j && (j.message || j.error)) {
+          msg = `${j.error || 'error'}: ${j.message || ''}`.trim();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      throw new Error(msg);
+    }
     return { ok: true, fallback: false };
   } catch (err) {
     console.warn('[messages] POST 失败，本地暂存：', err);
     localFallback = [
       {
         id: `local-${Date.now()}`,
-        nick: payload.nick,
+        nickname: payload.nickname,
         content: payload.content,
         created_at: new Date().toISOString(),
+        admin_reply: null,
       },
       ...localFallback,
     ];
     usingFallback = true;
-    return { ok: true, fallback: true };
+    return { ok: true, fallback: true, reason: err && err.message };
   }
 }
 
@@ -138,16 +185,16 @@ function bindForm() {
   if (!form) return;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const nick = $('#msg-nick').value.trim();
+    const nickname = $('#msg-nick').value.trim();
     const content = $('#msg-content').value.trim();
-    if (!nick || !content) {
-      setHint('昵称和内容都不能为空。', 'error');
+    if (!nickname || !content) {
+      setHint('称呼和内容都不能为空。', 'error');
       return;
     }
     const btn = $('#msg-submit');
     btn.disabled = true;
     setHint('提交中…', 'info');
-    const r = await submitMessage({ nick, content });
+    const r = await submitMessage({ nickname, content });
     btn.disabled = false;
     if (r.ok && !r.fallback) {
       setHint('已提交，等待屋主过审后展示。', 'ok');

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="鹏哥万事屋 — 一个安安静静的个人主页与留言板。" />
+    <meta name="description" content="鹏哥万事屋 — 一间安静的小屋，承接万般委托：日式风格个人主页与需求留言。" />
     <title>鹏哥万事屋</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -29,12 +29,14 @@
         </div>
         <div class="section__body about">
           <p>
-            鹏哥，软件匠人一名。白日写代码，夜里煮咖啡。
-            信奉「化繁为简」，偏爱留白与黑白灰，亦不拒绝一点朱红印泥。
+            鹏哥，工程师一名。白日写代码，夜里煮咖啡。
+            信奉「化繁为简」，相信审美也是工程的一部分；
+            偏爱留白与黑白灰，亦不拒绝一点朱红印泥。
           </p>
           <p>
-            这间「万事屋」用来承接朋友们的小委托，
-            也用来安放自己的零散念想。若有事相托，欢迎在末尾留言。
+            这间「万事屋」是一处自家的小招牌：承接朋友们的小委托，
+            也安放零散念想。若有事相托、有话相寄，欢迎在末尾留言；
+            屋主会择日一一回复。
           </p>
         </div>
       </section>
@@ -46,7 +48,7 @@
           <p class="section__sub">— 履历一二 —</p>
         </div>
         <ol class="timeline" id="timeline-list">
-          <!-- 占位条目，后续从后端拉取 -->
+          <!-- 占位条目，后续可由后端 / 配置驱动 -->
           <li class="timeline__item">
             <span class="timeline__year">2026</span>
             <div class="timeline__body">
@@ -57,8 +59,8 @@
           <li class="timeline__item">
             <span class="timeline__year">2022</span>
             <div class="timeline__body">
-              <h3>独立开发者之路</h3>
-              <p>开始把工程经验沉淀为一连串个人项目与开源工具。</p>
+              <h3>独立项目时期</h3>
+              <p>把工程经验沉淀为一连串个人项目与开源工具。</p>
             </div>
           </li>
           <li class="timeline__item">
@@ -74,47 +76,47 @@
       <!-- ============ message board ============ -->
       <section class="section" id="messages" aria-labelledby="messages-title">
         <div class="section__head">
-          <h2 id="messages-title" class="section__title">留言板</h2>
+          <h2 id="messages-title" class="section__title">委托留言</h2>
           <p class="section__sub">— 一言一信 —</p>
         </div>
 
         <form class="msg-form" id="msg-form" autocomplete="off" novalidate>
           <div class="msg-form__row">
-            <label class="msg-form__label" for="msg-nick">昵称</label>
+            <label class="msg-form__label" for="msg-nick">称呼</label>
             <input
               class="msg-form__input"
               id="msg-nick"
-              name="nick"
+              name="nickname"
               type="text"
               maxlength="32"
               required
-              placeholder="留下你的名号"
+              placeholder="留下你的名号（也可写匿名）"
             />
           </div>
           <div class="msg-form__row">
-            <label class="msg-form__label" for="msg-content">内容</label>
+            <label class="msg-form__label" for="msg-content">委托内容</label>
             <textarea
               class="msg-form__input msg-form__input--area"
               id="msg-content"
               name="content"
               rows="4"
-              maxlength="500"
+              maxlength="1000"
               required
-              placeholder="想说的话，慢慢写"
+              placeholder="想说的话或想托办的事，慢慢写。"
             ></textarea>
           </div>
           <div class="msg-form__actions">
             <p class="msg-form__hint" id="msg-form-hint" aria-live="polite">
-              提交后由屋主审核，过审才会公开展示。
+              提交后由屋主审核，过审才会公开展示；屋主可能会附上回复。
             </p>
             <button class="btn btn--seal" type="submit" id="msg-submit">
-              提交留言
+              提交委托
             </button>
           </div>
         </form>
 
         <div class="msg-list" aria-labelledby="msg-list-title">
-          <h3 id="msg-list-title" class="msg-list__title">最近留言</h3>
+          <h3 id="msg-list-title" class="msg-list__title">最近委托与回复</h3>
           <ul class="msg-list__items" id="msg-list">
             <!-- 由 main.js 渲染 -->
           </ul>

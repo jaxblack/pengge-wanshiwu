@@ -360,6 +360,33 @@ a:hover {
   word-break: break-word;
 }
 
+/* 屋主回复 — 缩进的另一段，左侧细红线 + 朱印小章 */
+.msg-card__reply {
+  margin: 0.9rem 0 0 1.2rem;
+  padding: 0.4rem 0 0.4rem 1rem;
+  border-left: 2px solid var(--seal);
+  background: rgba(179, 38, 30, 0.03);
+}
+
+.msg-card__reply-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  color: var(--seal);
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--seal);
+  margin-bottom: 0.35rem;
+}
+
+.msg-card__reply-body {
+  margin: 0;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
 /* ========== footer ========== */
 .foot {
   text-align: center;

@@ -1,2 +1,3 @@
-node_modules
-dist
+# 让 .env.example 这种范例文件能被提交
+# （根 .gitignore 用了 .env* 通配，会把它也忽略）
+!.env.example
