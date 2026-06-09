@@ -1,17 +1,18 @@
 {
   "name": "pengge-wanshiwu-backend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "鹏哥万事屋 backend: public message board API",
+  "description": "鹏哥万事屋 backend: JSON-file storage, public submit + admin review (Bearer ADMIN_TOKEN)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js",
+    "smoke": "node scripts/smoke.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "better-sqlite3": "^11.3.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2"

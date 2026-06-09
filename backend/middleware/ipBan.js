@@ -1,55 +1,44 @@
-function ensureBannedIpsTable(db) {
-  db.prepare(`
-    CREATE TABLE IF NOT EXISTS banned_ips (
-      ip TEXT PRIMARY KEY,
-      reason TEXT,
-      created_at TEXT NOT NULL
-    )
-  `).run();
-}
+'use strict';
 
-function getBan(db, ip) {
-  ensureBannedIpsTable(db);
+// IP-ban middleware. 复用 db.js 的 JSON 存储；
+// 在公开提交路由前挂载即可。
+
+const db = require('../db');
+
+function normalizeIp(ip) {
   if (!ip) return null;
-  return db.prepare('SELECT ip, reason, created_at FROM banned_ips WHERE ip = ?').get(ip) || null;
+  const s = String(ip).trim();
+  // IPv4-mapped IPv6 -> 纯 IPv4，避免 ban 127.0.0.1 匹配不到 ::ffff:127.0.0.1
+  if (s.startsWith('::ffff:')) return s.slice('::ffff:'.length);
+  // localhost IPv6 视为 127.0.0.1
+  if (s === '::1') return '127.0.0.1';
+  return s;
 }
 
-function isBanned(db, ip) {
-  return Boolean(getBan(db, ip));
+function clientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.length > 0) {
+    return normalizeIp(xff.split(',')[0]);
+  }
+  return normalizeIp(req.ip || req.connection?.remoteAddress || null);
 }
 
-function ban(db, ip, reason = '') {
-  ensureBannedIpsTable(db);
-  const createdAt = new Date().toISOString();
-  db.prepare(`
-    INSERT INTO banned_ips (ip, reason, created_at)
-    VALUES (?, ?, ?)
-    ON CONFLICT(ip) DO UPDATE SET
-      reason = excluded.reason,
-      created_at = excluded.created_at
-  `).run(ip, reason, createdAt);
-}
-
-function unban(db, ip) {
-  ensureBannedIpsTable(db);
-  db.prepare('DELETE FROM banned_ips WHERE ip = ?').run(ip);
-}
-
-function ipBan(db) {
-  ensureBannedIpsTable(db);
-
-  return function ipBanMiddleware(req, res, next) {
-    const record = getBan(db, req.ip);
-    if (record) {
-      return res.status(403).json({ error: 'ip_banned', reason: record.reason });
-    }
-    return next();
-  };
+function ipBanGuard(req, res, next) {
+  const ip = clientIp(req);
+  if (ip && db.isBanned(ip)) {
+    return res.status(403).json({ error: 'ip_banned', message: 'your ip is banned' });
+  }
+  // attach for downstream handlers
+  req._clientIp = ip;
+  return next();
 }
 
 module.exports = {
-  ipBan,
-  isBanned,
-  ban,
-  unban,
+  ipBanGuard,
+  clientIp,
+  normalizeIp,
+  // re-export 一些查询方法，方便老路由保持兼容
+  isBanned: (ip) => db.isBanned(normalizeIp(ip)),
+  ban: (_unused, ip, reason) => db.banIp(normalizeIp(ip), reason),
+  unban: (_unused, ip) => db.unbanIp(normalizeIp(ip)),
 };

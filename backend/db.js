@@ -1,108 +1,238 @@
-// SQLite layer for 鹏哥万事屋 backend.
-// Owns schema for `messages` and `banned_ips`. Exports the live db handle
-// plus tiny helpers used by server.js. Admin / IP-ban CRUD lives in
-// backend/admin/banRoutes.js + backend/middleware/ipBan.js.
+// JSON-file storage layer for 鹏哥万事屋 backend.
+//
+// 替换了原来的 better-sqlite3 实现。所有数据存在单一 JSON 文件里
+// (默认: backend/data/store.json)，每次写操作 atomic-write (tmp → rename)。
+// 适合本项目的体量（个人留言板），无外部依赖。
+//
+// Schema (in-memory shape):
+//   {
+//     "messages": [
+//       { id, nickname, content, ip, status, admin_reply,
+//         created_at, reviewed_at, reviewed_by }
+//     ],
+//     "banned_ips": [
+//       { ip, reason, created_at }
+//     ],
+//     "next_id": 1
+//   }
+//
+// status ∈ { 'pending' | 'approved' | 'rejected' | 'deleted' }
 
-const path = require('path');
+'use strict';
+
 const fs = require('fs');
-const Database = require('better-sqlite3');
+const path = require('path');
+const os = require('os');
 
 const DATA_DIR = path.join(__dirname, 'data');
-const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, 'app.db');
+const DEFAULT_DB_PATH = path.join(DATA_DIR, 'store.json');
+const DB_PATH = process.env.DB_PATH || DEFAULT_DB_PATH;
 
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+const ALLOWED_STATUS = new Set(['pending', 'approved', 'rejected', 'deleted']);
 
-const db = new Database(DB_PATH);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
-
-function init() {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nickname TEXT NOT NULL,
-      content TEXT NOT NULL,
-      ip TEXT,
-      status TEXT NOT NULL DEFAULT 'pending'
-        CHECK(status IN ('pending','approved','rejected','deleted')),
-      admin_reply TEXT,
-      created_at TEXT NOT NULL,
-      reviewed_at TEXT,
-      reviewed_by TEXT
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_messages_status_created
-      ON messages(status, created_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_messages_ip_created
-      ON messages(ip, created_at DESC);
-
-    CREATE TABLE IF NOT EXISTS banned_ips (
-      ip TEXT PRIMARY KEY,
-      reason TEXT,
-      created_at TEXT NOT NULL
-    );
-  `);
+function ensureDir(filePath) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
 }
 
-init();
+function emptyState() {
+  return { messages: [], banned_ips: [], next_id: 1 };
+}
 
-const insertMessageStmt = db.prepare(`
-  INSERT INTO messages (nickname, content, ip, status, created_at)
-  VALUES (@nickname, @content, @ip, @status, @created_at)
-`);
+function loadState() {
+  try {
+    if (!fs.existsSync(DB_PATH)) return emptyState();
+    const raw = fs.readFileSync(DB_PATH, 'utf8');
+    if (!raw.trim()) return emptyState();
+    const parsed = JSON.parse(raw);
+    return {
+      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      banned_ips: Array.isArray(parsed.banned_ips) ? parsed.banned_ips : [],
+      next_id: Number.isInteger(parsed.next_id) && parsed.next_id > 0 ? parsed.next_id : 1,
+    };
+  } catch (err) {
+    // 损坏的文件：备份并重建空 store，避免启动直接挂掉。
+    try {
+      const backup = `${DB_PATH}.corrupt.${Date.now()}`;
+      fs.renameSync(DB_PATH, backup);
+      // eslint-disable-next-line no-console
+      console.error(`[db] store.json corrupt; backed up to ${backup}: ${err.message}`);
+    } catch (_) {
+      // ignore
+    }
+    return emptyState();
+  }
+}
 
-const listApprovedStmt = db.prepare(`
-  SELECT id, nickname, content, created_at
-  FROM messages
-  WHERE status = 'approved'
-  ORDER BY datetime(created_at) DESC
-  LIMIT @limit
-`);
+function saveState(state) {
+  ensureDir(DB_PATH);
+  const tmp = path.join(
+    path.dirname(DB_PATH),
+    `.store.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`,
+  );
+  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
+  fs.renameSync(tmp, DB_PATH);
+}
 
-const getByIdStmt = db.prepare(`
-  SELECT id, nickname, content, ip, status, admin_reply, created_at,
-         reviewed_at, reviewed_by
-  FROM messages
-  WHERE id = ?
-`);
+// 单进程内的内存态。Express 单进程模型下这是安全的。
+ensureDir(DB_PATH);
+let state = loadState();
 
-const countRecentByIpStmt = db.prepare(`
-  SELECT COUNT(*) AS n
-  FROM messages
-  WHERE ip = ? AND datetime(created_at) >= datetime(?)
-`);
+function persist() {
+  saveState(state);
+}
+
+// ---------- messages ----------
 
 function insertMessage({ nickname, content, ip, status = 'pending' }) {
-  const created_at = new Date().toISOString();
-  const info = insertMessageStmt.run({
-    nickname,
-    content,
+  const id = state.next_id;
+  state.next_id += 1;
+  const row = {
+    id,
+    nickname: String(nickname || ''),
+    content: String(content || ''),
     ip: ip || null,
-    status,
-    created_at,
-  });
-  return getByIdStmt.get(info.lastInsertRowid);
-}
-
-function listApproved(limit = 100) {
-  return listApprovedStmt.all({ limit });
+    status: ALLOWED_STATUS.has(status) ? status : 'pending',
+    admin_reply: null,
+    created_at: new Date().toISOString(),
+    reviewed_at: null,
+    reviewed_by: null,
+  };
+  state.messages.push(row);
+  persist();
+  return row;
 }
 
 function getById(id) {
-  return getByIdStmt.get(id);
+  const numId = parseInt(id, 10);
+  return state.messages.find((m) => m.id === numId) || null;
+}
+
+function listByStatus(status, limit = 100) {
+  const lim = Math.max(1, Math.min(parseInt(limit, 10) || 100, 1000));
+  return state.messages
+    .filter((m) => m.status === status)
+    .slice()
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+    .slice(0, lim);
+}
+
+function listAll(limit = 500) {
+  const lim = Math.max(1, Math.min(parseInt(limit, 10) || 500, 5000));
+  return state.messages
+    .slice()
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+    .slice(0, lim);
+}
+
+function listApproved(limit = 100) {
+  return listByStatus('approved', limit);
+}
+
+function updateStatus(id, newStatus, reviewedBy = 'admin') {
+  if (!ALLOWED_STATUS.has(newStatus)) {
+    throw new Error(`invalid status: ${newStatus}`);
+  }
+  const m = getById(id);
+  if (!m) return { changes: 0 };
+  m.status = newStatus;
+  m.reviewed_at = new Date().toISOString();
+  m.reviewed_by = reviewedBy;
+  persist();
+  return { changes: 1, row: m };
+}
+
+function updateReply(id, reply) {
+  const m = getById(id);
+  if (!m) return { changes: 0 };
+  m.admin_reply = reply == null ? null : String(reply);
+  persist();
+  return { changes: 1, row: m };
+}
+
+function deleteMessage(id) {
+  return updateStatus(id, 'deleted', 'admin').changes;
 }
 
 function countRecentByIp(ip, sinceIso) {
   if (!ip) return 0;
-  const row = countRecentByIpStmt.get(ip, sinceIso);
-  return row ? row.n : 0;
+  return state.messages.filter((m) => m.ip === ip && m.created_at >= sinceIso).length;
+}
+
+// ---------- banned ips ----------
+
+function isBanned(ip) {
+  if (!ip) return false;
+  return state.banned_ips.some((b) => b.ip === ip);
+}
+
+function getBan(ip) {
+  if (!ip) return null;
+  return state.banned_ips.find((b) => b.ip === ip) || null;
+}
+
+function listBans() {
+  return state.banned_ips
+    .slice()
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+}
+
+function banIp(ip, reason = '') {
+  if (!ip) throw new Error('ip required');
+  const existing = getBan(ip);
+  if (existing) {
+    existing.reason = String(reason || '');
+    existing.created_at = new Date().toISOString();
+  } else {
+    state.banned_ips.push({
+      ip: String(ip),
+      reason: String(reason || ''),
+      created_at: new Date().toISOString(),
+    });
+  }
+  persist();
+  return getBan(ip);
+}
+
+function unbanIp(ip) {
+  if (!ip) return { changes: 0 };
+  const before = state.banned_ips.length;
+  state.banned_ips = state.banned_ips.filter((b) => b.ip !== ip);
+  const changed = before !== state.banned_ips.length;
+  if (changed) persist();
+  return { changes: changed ? 1 : 0 };
+}
+
+// ---------- testing helpers ----------
+
+function _reset() {
+  state = emptyState();
+  persist();
+}
+
+function _path() {
+  return DB_PATH;
 }
 
 module.exports = {
-  db,
-  DB_PATH,
+  // messages
   insertMessage,
-  listApproved,
   getById,
+  listByStatus,
+  listAll,
+  listApproved,
+  updateStatus,
+  updateReply,
+  deleteMessage,
   countRecentByIp,
+  // bans
+  isBanned,
+  getBan,
+  listBans,
+  banIp,
+  unbanIp,
+  // helpers
+  ALLOWED_STATUS,
+  DB_PATH,
+  _reset,
+  _path,
 };
