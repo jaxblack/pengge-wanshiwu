@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="鹏哥万事屋 — 一个安安静静的个人主页与留言板。" />
+    <title>鹏哥万事屋</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- ============ hero ============ -->
+    <header class="hero" id="hero">
+      <div class="hero__inner">
+        <p class="hero__seal" aria-hidden="true">印</p>
+        <h1 class="hero__title" lang="ja">
+          <span>鹏</span><span>哥</span><span>万</span><span>事</span><span>屋</span>
+        </h1>
+        <p class="hero__subtitle">一间安静的小屋，承接万般委托。</p>
+        <p class="hero__meta">est. 2026 ・ 茶汤一盏，事毕一桩</p>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- ============ about ============ -->
+      <section class="section" id="about" aria-labelledby="about-title">
+        <div class="section__head">
+          <h2 id="about-title" class="section__title">关于鹏哥</h2>
+          <p class="section__sub">— 自我介绍 —</p>
+        </div>
+        <div class="section__body about">
+          <p>
+            鹏哥，软件匠人一名。白日写代码，夜里煮咖啡。
+            信奉「化繁为简」，偏爱留白与黑白灰，亦不拒绝一点朱红印泥。
+          </p>
+          <p>
+            这间「万事屋」用来承接朋友们的小委托，
+            也用来安放自己的零散念想。若有事相托，欢迎在末尾留言。
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ timeline ============ -->
+      <section class="section" id="timeline" aria-labelledby="timeline-title">
+        <div class="section__head">
+          <h2 id="timeline-title" class="section__title">个人经历</h2>
+          <p class="section__sub">— 履历一二 —</p>
+        </div>
+        <ol class="timeline" id="timeline-list">
+          <!-- 占位条目，后续从后端拉取 -->
+          <li class="timeline__item">
+            <span class="timeline__year">2026</span>
+            <div class="timeline__body">
+              <h3>万事屋 开张</h3>
+              <p>把这间小铺子搬到互联网上，承接朋友们的小委托。</p>
+            </div>
+          </li>
+          <li class="timeline__item">
+            <span class="timeline__year">2022</span>
+            <div class="timeline__body">
+              <h3>独立开发者之路</h3>
+              <p>开始把工程经验沉淀为一连串个人项目与开源工具。</p>
+            </div>
+          </li>
+          <li class="timeline__item">
+            <span class="timeline__year">2015</span>
+            <div class="timeline__body">
+              <h3>入行写代码</h3>
+              <p>从此与键盘相伴，习惯在凌晨调试 bug。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ message board ============ -->
+      <section class="section" id="messages" aria-labelledby="messages-title">
+        <div class="section__head">
+          <h2 id="messages-title" class="section__title">留言板</h2>
+          <p class="section__sub">— 一言一信 —</p>
+        </div>
+
+        <form class="msg-form" id="msg-form" autocomplete="off" novalidate>
+          <div class="msg-form__row">
+            <label class="msg-form__label" for="msg-nick">昵称</label>
+            <input
+              class="msg-form__input"
+              id="msg-nick"
+              name="nick"
+              type="text"
+              maxlength="32"
+              required
+              placeholder="留下你的名号"
+            />
+          </div>
+          <div class="msg-form__row">
+            <label class="msg-form__label" for="msg-content">内容</label>
+            <textarea
+              class="msg-form__input msg-form__input--area"
+              id="msg-content"
+              name="content"
+              rows="4"
+              maxlength="500"
+              required
+              placeholder="想说的话，慢慢写"
+            ></textarea>
+          </div>
+          <div class="msg-form__actions">
+            <p class="msg-form__hint" id="msg-form-hint" aria-live="polite">
+              提交后由屋主审核，过审才会公开展示。
+            </p>
+            <button class="btn btn--seal" type="submit" id="msg-submit">
+              提交留言
+            </button>
+          </div>
+        </form>
+
+        <div class="msg-list" aria-labelledby="msg-list-title">
+          <h3 id="msg-list-title" class="msg-list__title">最近留言</h3>
+          <ul class="msg-list__items" id="msg-list">
+            <!-- 由 main.js 渲染 -->
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>© 鹏哥万事屋 ・ 留白也是设计</p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
