@@ -4,3 +4,9 @@ build
 .env*
 .DS_Store
 *.log
+
+# backend SQLite data files
+backend/data/*.db
+backend/data/*.db-journal
+backend/data/*.db-wal
+backend/data/*.db-shm
