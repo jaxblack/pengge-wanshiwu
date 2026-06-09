@@ -1,0 +1,437 @@
+/* 鹏哥万事屋 — 后台样式：克制的“管理后台”风，不与前端 frontend/ 抢戏。 */
+
+:root {
+  --bg: #0f1115;
+  --panel: #161922;
+  --panel-2: #1c202b;
+  --border: #2a2f3d;
+  --text: #e6e8ee;
+  --muted: #8a93a6;
+  --primary: #5b8cff;
+  --primary-hover: #769dff;
+  --danger: #ff6b6b;
+  --warn: #ffb454;
+  --ok: #4ecb71;
+  --code-bg: #0b0d12;
+  --radius: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+}
+
+a {
+  color: var(--primary);
+}
+
+#app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ======== 顶部 ======== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+
+.topbar h1 {
+  font-size: 16px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.topbar .meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.topbar .actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ======== 登录页 ======== */
+.login-card {
+  max-width: 420px;
+  margin: 80px auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+
+.login-card h2 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+}
+
+.login-card p {
+  margin: 0 0 16px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-card label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.login-card input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.login-card .err {
+  color: var(--danger);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+/* ======== Tabs ======== */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--text);
+  border-bottom-color: var(--primary);
+}
+
+.tab .count {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ======== 表格 ======== */
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.toolbar .spacer {
+  flex: 1;
+}
+
+table.list {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+table.list th,
+table.list td {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+table.list th {
+  background: var(--panel-2);
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+table.list tr:last-child td {
+  border-bottom: none;
+}
+
+td.col-id {
+  width: 64px;
+  color: var(--muted);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+td.col-ip {
+  width: 130px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--muted);
+}
+
+td.col-status {
+  width: 90px;
+}
+
+td.col-time {
+  width: 160px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+td.col-actions {
+  width: 280px;
+  white-space: nowrap;
+}
+
+.content-cell .nick {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.content-cell .body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.content-cell .reply {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border-left: 2px solid var(--primary);
+  color: var(--muted);
+  font-size: 12px;
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.content-cell .reply::before {
+  content: "管理员回复：";
+  color: var(--primary);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* ======== 状态徽章 ======== */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+}
+
+.badge.pending {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.badge.approved {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.badge.rejected {
+  color: var(--muted);
+  border-color: var(--muted);
+}
+
+.badge.deleted {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ======== 按钮 ======== */
+.btn {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.btn:hover {
+  border-color: var(--primary);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  background: rgba(255, 107, 107, 0.1);
+}
+
+.btn-warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.btn-warn:hover {
+  background: rgba(255, 180, 84, 0.1);
+}
+
+.btn-ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.btn-ok:hover {
+  background: rgba(78, 203, 113, 0.1);
+}
+
+/* ======== 模态框 ======== */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 460px;
+  max-width: calc(100vw - 32px);
+}
+
+.modal h3 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+}
+
+.modal textarea,
+.modal input {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.modal textarea {
+  min-height: 100px;
+}
+
+.modal .row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* ======== Banned IP 区 ======== */
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 24px 0 8px 0;
+}
+
+.empty {
+  padding: 20px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  font-size: 13px;
+  z-index: 200;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.toast.err {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.toast.ok {
+  border-color: var(--ok);
+}
