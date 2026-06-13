@@ -1,0 +1,79 @@
+name: Deploy to GitHub Pages
+
+# 构建并部署 frontend/（公开主页）+ admin/（后台站）到 GitHub Pages。
+# - frontend  → 站点根 (https://<owner>.github.io/pengge-wanshiwu/)
+# - admin     → /admin/ 子路径
+#
+# backend/ 是动态 Express API，不适合静态 Pages，故不在此部署。
+# 纯静态环境下 frontend 会自动降级到内置 mock 预览（见 frontend/src/main.js）。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 部署 Pages 所需的最小权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署；不取消进行中的发布，让它平稳收尾
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # GitHub Pages 项目站点子路径；与 frontend/vite.config.js 默认值保持一致
+      VITE_BASE: /pengge-wanshiwu/
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 注：根 package.json 声明了 workspaces，会让子目录里的 `npm ci`
+      # 误判 lockfile，故统一用 `npm install`（各子项目自带 package-lock.json）。
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Build admin
+        working-directory: admin
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Assemble site (frontend at root, admin under /admin/)
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r frontend/dist/. _site/
+          mkdir -p _site/admin
+          cp -r admin/dist/. _site/admin/
+          # 禁用 Jekyll，避免它吞掉 Vite 产物里以 _ 开头的资源
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
