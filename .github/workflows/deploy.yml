@@ -54,6 +54,10 @@ jobs:
 
       - name: Assemble site (frontend at root, admin under /admin/)
         run: |
+          set -euo pipefail
+          # 构建产物缺失时直接失败，避免把空目录 / 坏掉的资源路径静默发布到 Pages
+          test -f frontend/dist/index.html || { echo "::error::frontend/dist/index.html missing — frontend build produced no output"; exit 1; }
+          test -f admin/dist/index.html    || { echo "::error::admin/dist/index.html missing — admin build produced no output"; exit 1; }
           rm -rf _site
           mkdir -p _site
           cp -r frontend/dist/. _site/
@@ -61,6 +65,8 @@ jobs:
           cp -r admin/dist/. _site/admin/
           # 禁用 Jekyll，避免它吞掉 Vite 产物里以 _ 开头的资源
           touch _site/.nojekyll
+          # 校验关键资源路径已就位（站点根的 index.html 与 /admin/ 子路径）
+          test -f _site/index.html && test -f _site/admin/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
