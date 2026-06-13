@@ -1,34 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="鹏哥万事屋 — 一间安静的小屋，承接万般委托">
-  <!-- 背景：暖白和纸 -->
-  <rect width="1200" height="630" fill="#faf8f3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img"
+     aria-label="鹏哥万事屋 — 萬事屋承接万般委托">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f1408"/>
+      <stop offset="1" stop-color="#0f0805"/>
+    </linearGradient>
+    <linearGradient id="plank" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a3f1c"/>
+      <stop offset="0.55" stop-color="#4a2a14"/>
+      <stop offset="1" stop-color="#2f1a0b"/>
+    </linearGradient>
+    <radialGradient id="lantern" cx="0.4" cy="0.35" r="0.6">
+      <stop offset="0" stop-color="#ffae6a"/>
+      <stop offset="0.55" stop-color="#d4541f"/>
+      <stop offset="1" stop-color="#8b2e0f"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.7">
+      <stop offset="0" stop-color="#ff7a3b" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ff7a3b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="wood" width="40" height="2" patternUnits="userSpaceOnUse">
+      <rect width="40" height="2" fill="#1f1408"/>
+      <rect x="0" width="2" height="2" fill="#3a2110" opacity="0.6"/>
+      <rect x="20" width="1" height="2" fill="#0f0805" opacity="0.7"/>
+    </pattern>
+  </defs>
 
-  <!-- 细横纹（极淡的纸纹感） -->
-  <g stroke="#ece6d6" stroke-width="1" opacity="0.7">
-    <line x1="0" y1="120" x2="1200" y2="120"/>
-    <line x1="0" y1="510" x2="1200" y2="510"/>
-  </g>
+  <!-- 背景：木纹 -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#wood)" opacity="0.85"/>
+  <!-- 顶部暖光晕 -->
+  <rect width="1200" height="320" fill="url(#glow)"/>
 
-  <!-- 朱印（右下） -->
-  <g transform="translate(980,420)">
-    <rect x="0" y="0" width="160" height="160" rx="6" fill="#b3261e"/>
-    <text x="80" y="118" text-anchor="middle"
+  <!-- 左灯笼 -->
+  <g transform="translate(120,140)">
+    <rect x="-46" y="-10" width="92" height="10" fill="#3b2110" rx="2"/>
+    <ellipse cx="0" cy="80" rx="62" ry="80" fill="url(#lantern)"/>
+    <rect x="-62" y="34" width="124" height="6" fill="#241710" opacity="0.55"/>
+    <rect x="-62" y="120" width="124" height="6" fill="#241710" opacity="0.55"/>
+    <rect x="-40" y="160" width="80" height="8" fill="#3b2110" rx="2"/>
+    <text x="0" y="92" text-anchor="middle"
           font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
-          font-size="110" fill="#faf8f3" letter-spacing="0">印</text>
+          font-size="60" fill="#2a0e04">委</text>
   </g>
 
-  <!-- 主标题 -->
-  <text x="80" y="290"
-        font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
-        font-size="140" fill="#2b2b2b" letter-spacing="20">鹏哥万事屋</text>
+  <!-- 右灯笼 -->
+  <g transform="translate(1080,140)">
+    <rect x="-46" y="-10" width="92" height="10" fill="#3b2110" rx="2"/>
+    <ellipse cx="0" cy="80" rx="62" ry="80" fill="url(#lantern)"/>
+    <rect x="-62" y="34" width="124" height="6" fill="#241710" opacity="0.55"/>
+    <rect x="-62" y="120" width="124" height="6" fill="#241710" opacity="0.55"/>
+    <rect x="-40" y="160" width="80" height="8" fill="#3b2110" rx="2"/>
+    <text x="0" y="92" text-anchor="middle"
+          font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
+          font-size="60" fill="#2a0e04">託</text>
+  </g>
 
-  <!-- 副标题 -->
-  <text x="84" y="370"
-        font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
-        font-size="36" fill="#6b6357" letter-spacing="6">一间安静的小屋，承接万般委托。</text>
+  <!-- 木质招牌 -->
+  <g transform="translate(600,330)">
+    <line x1="0" y1="-150" x2="0" y2="-90" stroke="#d6a23c" stroke-width="2"/>
+    <rect x="-340" y="-90" width="680" height="180" rx="6" fill="url(#plank)"
+          stroke="#1c0f05" stroke-width="3"/>
+    <!-- 钉 -->
+    <circle cx="-322" cy="-72" r="6" fill="#f4d27a"/>
+    <circle cx="322"  cy="-72" r="6" fill="#f4d27a"/>
+    <circle cx="-322" cy="72"  r="6" fill="#f4d27a"/>
+    <circle cx="322"  cy="72"  r="6" fill="#f4d27a"/>
+    <!-- 萬 事 屋 -->
+    <text x="-180" y="42" text-anchor="middle"
+          font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
+          font-size="148" font-weight="700" fill="#1a0a02">萬</text>
+    <text x="0" y="42" text-anchor="middle"
+          font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
+          font-size="148" font-weight="700" fill="#1a0a02">事</text>
+    <text x="180" y="42" text-anchor="middle"
+          font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
+          font-size="148" font-weight="700" fill="#1a0a02">屋</text>
+  </g>
 
-  <!-- 落款 -->
-  <text x="84" y="560"
+  <!-- 副标题 / 落款 -->
+  <text x="600" y="500" text-anchor="middle"
         font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
-        font-size="22" fill="#8a8273" letter-spacing="4">est. 2026 ・ 茶汤一盏，事毕一桩</text>
+        font-size="34" fill="#d6a23c" letter-spacing="8">承接万般委托 ・ 茶水自取，钱不退</text>
+  <text x="600" y="560" text-anchor="middle"
+        font-family="'Hiragino Mincho ProN','Yu Mincho','Songti SC',serif"
+        font-size="22" fill="#c9b48a" letter-spacing="6">鹏哥万事屋 ・ 一盏暖灯，万件心事</text>
 </svg>
