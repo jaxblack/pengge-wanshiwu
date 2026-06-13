@@ -33,24 +33,50 @@ npm start                  # 默认监听 http://localhost:3000
 
 ## 部署到 GitHub Pages（仅前端静态站点）
 
-`frontend/` 是一个标准 Vite 静态站，构建产物 `frontend/dist/` 可以直接发到任何静态托管，包括 GitHub Pages。GitHub Pages 不能跑 `backend/`，所以走 Pages 时留言板会落到本地 mock，真实留言需要把前端指向一个独立部署的后端（见上文 API 地址配置）。
+仓库已带一份 Pages 部署 workflow：[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)，推送到 `main` 时会自动构建 `frontend/`（站点根）+ `admin/`（`/admin/` 子路径），统一打包发布到 Pages。
 
-最小手动流程：
+GitHub Pages 只跑静态产物，不能跑 `backend/`，所以走 Pages 时留言板会落到本地 mock，真实留言需要把前端指向一个独立部署的后端（见上文 API 地址配置）。
+
+### 当前部署状态
+
+- Workflow 已提交到 `main`，最近一次跑的 **build job 通过**（产物正确组装为 `_site/`）。
+- **deploy job 当前被阻塞**：仓库目前是 **private**，且仓库 Settings → Pages **尚未启用**，GitHub 因此拒绝接收部署产物。
+- 这是仓库配置 / 计费层的问题，**不是 workflow 本身的问题**，workflow 不需要改。
+
+### 启用 Pages（仓库 owner 操作，二选一）
+
+**A. 改为 public（推荐，免费且最简单）**
+
+1. Repo → Settings → General → Danger Zone → Change repository visibility → **Make public**
+2. Settings → **Pages** → Source 选 **GitHub Actions**（不要选 "Deploy from a branch"）
+3. Actions → "Deploy to GitHub Pages" → 打开最近一次 run → **Re-run all jobs**（或在 Actions 页面手动 `workflow_dispatch` 触发一次）
+
+**B. 保持 private + 升级到支持私库 Pages 的方案**
+
+GitHub Pages 在 private repo 上需要付费方案（GitHub Pro / Team / Enterprise，详见 [官方文档](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#requirements-for-github-pages-sites)）。
+
+1. 升级仓库所属账户 / 组织到上述任一方案
+2. Settings → **Pages** → Source 选 **GitHub Actions**
+3. 同样回 Actions 重跑 "Deploy to GitHub Pages" workflow
+
+启用并 deploy job 跑通后，站点会发布在 `https://<owner>.github.io/pengge-wanshiwu/`（`<owner>` 取决于 fork / 账户名）。
+
+### 纯手动构建（不依赖 workflow）
+
+只想出一份本地产物丢到任何静态托管：
 
 ```bash
 cd frontend
 npm install
 npm run build
-# 把 frontend/dist/ 的内容发布到 GitHub Pages（例如通过 gh-pages 分支或 Pages Action）
+# 把 frontend/dist/ 的内容发布到目标静态托管
 ```
 
-如果仓库使用默认 Pages 路径（`https://<user>.github.io/<repo>/`），构建时建议加 `--base=/<repo>/` 让资源路径正确：
+如果走 GitHub Pages 项目站点路径（`https://<user>.github.io/<repo>/`），构建时建议加 `--base=/<repo>/` 让资源路径正确：
 
 ```bash
 npm run build -- --base=/pengge-wanshiwu/
 ```
-
-> 本仓库尚未提交 Pages 部署 workflow；上线时再单独 PR 一个 `.github/workflows/pages.yml` 即可。
 
 ### 已带的 SEO / 分享元信息
 
